@@ -131,6 +131,8 @@ function handleHostMessage(msg) {
       return game.start();
     case 'setDrinking':
       return game.setDrinking(msg.on);
+    case 'setLength':
+      return game.setLength(msg.mode, msg.value);
     case 'restart': // Quit: stop everything and return to the lobby
       clearRevealTimer();
       return game.restart();

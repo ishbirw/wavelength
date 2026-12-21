@@ -16,6 +16,8 @@
     .dial { max-width: 900px; }
     .toggle { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; background: rgba(0,0,0,0.2); padding: 10px 16px; border-radius: 999px; cursor: pointer; margin: 8px 0 4px; font-size: 1.1em; }
     .drink-help { font-size: 0.9em; margin: 0 0 16px; }
+    .length-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0 0 16px; }
+    .length-row select { font: inherit; font-size: 1.05em; padding: 0.5em 0.7em; border-radius: 12px; border: 0; }
     .drink-badge { display: block; width: max-content; margin: 0 auto 6px; background: #c93b1f; color: #fff; font-weight: 800; }
     .toggle input { width: 20px; height: 20px; accent-color: var(--accent); }
     .drinks { display: none; text-align: center; margin: 16px auto 0; padding: 14px 18px; border-radius: 16px; background: #c93b1f; font-weight: 900; font-size: 1.5em; max-width: 900px; }
@@ -83,6 +85,14 @@
             Drinking mode
           </label>
           <p class="muted drink-help">Sips: a team that scores nothing drinks, and everybody drinks when any team reaches 5, 10, 15, 20...</p>
+          <div class="length-row">
+            <label for="lengthMode">Game length</label>
+            <select id="lengthMode">
+              <option value="points">Play to points</option>
+              <option value="rounds">Fixed rounds</option>
+            </select>
+            <select id="lengthValue"></select>
+          </div>
           <button id="startBtn" disabled>Start game</button>
           <p class="lobby-note" id="lobbyNote"></p>
           <p class="links">

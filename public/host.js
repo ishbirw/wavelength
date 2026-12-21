@@ -70,12 +70,33 @@ function renderScoreboard(state, activeIndex) {
     box.innerHTML = `<div class="name"></div><div class="pts"></div><div class="goal"></div>`;
     box.querySelector('.name').textContent = `${team.icon} ${team.name}` + (team.connected ? '' : ' (offline)');
     box.querySelector('.pts').textContent = team.score;
-    box.querySelector('.goal').textContent = `first to ${state.winScore}`;
+    box.querySelector('.goal').textContent = state.length.mode === 'points'
+      ? `first to ${state.length.value}`
+      : `round ${Math.min(state.round, state.length.value)} of ${state.length.value}`;
     board.appendChild(box);
   });
 }
 
+// Length controls: the value list depends on the chosen mode, so rebuild it only when the mode changes.
+function renderLengthControls(state) {
+  const modeSel = $('lengthMode');
+  const valueSel = $('lengthValue');
+  modeSel.value = state.length.mode;
+  if (valueSel.dataset.mode !== state.length.mode) {
+    valueSel.innerHTML = '';
+    for (const v of state.lengthOptions[state.length.mode]) {
+      const opt = document.createElement('option');
+      opt.value = v;
+      opt.textContent = state.length.mode === 'points' ? `${v} points` : `${v} rounds`;
+      valueSel.appendChild(opt);
+    }
+    valueSel.dataset.mode = state.length.mode;
+  }
+  valueSel.value = state.length.value;
+}
+
 function renderLobby(state) {
+  renderLengthControls(state);
   $('lobby').classList.remove('hidden');
   $('game').classList.add('hidden');
   $('ended').classList.add('hidden');
@@ -178,7 +199,8 @@ function renderEnded(state) {
   $('game').classList.add('hidden');
   $('ended').classList.remove('hidden');
   const winner = state.teams[state.winner];
-  $('winnerLine').textContent = winner ? `${winner.name} wins!` : 'Game over';
+  if (state.tie) $('winnerLine').textContent = "It's a tie!";
+  else $('winnerLine').textContent = winner ? `${winner.name} wins!` : 'Game over';
   renderScoreboard(state, state.winner);
   const board = $('finalScores');
   board.innerHTML = '';
@@ -275,3 +297,13 @@ muteBtn.addEventListener('click', () => {
   paintMute();
 });
 paintMute();
+
+// Length controls send the whole choice each time. Changing the mode picks that mode's first value.
+$('lengthMode').addEventListener('change', () => {
+  const mode = $('lengthMode').value;
+  const first = lastState ? lastState.lengthOptions[mode][0] : null;
+  if (first !== null) send({ type: 'setLength', mode, value: first });
+});
+$('lengthValue').addEventListener('change', () => {
+  send({ type: 'setLength', mode: $('lengthMode').value, value: Number($('lengthValue').value) });
+});

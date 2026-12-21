@@ -105,9 +105,13 @@ function render(state) {
   if (state.phase === 'ended') {
     disarm();
     const winner = state.teams[state.winner];
-    $('winnerText').textContent = winner && state.winner === myTeam
-      ? 'Your team wins!'
-      : `${winner ? winner.name : 'A team'} wins the game.`;
+    if (state.tie) {
+      $('winnerText').textContent = "It's a tie!";
+    } else {
+      $('winnerText').textContent = winner && state.winner === myTeam
+        ? 'Your team wins!'
+        : `${winner ? winner.name : 'A team'} wins the game.`;
+    }
     show('ended');
     return;
   }

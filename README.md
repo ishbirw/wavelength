@@ -46,6 +46,15 @@ The game has no timer and no browser popups.
 
 If only one phone connects, the host can press **Start solo game**. Scores are hidden on the host and on the phone, there is no winner, and the game runs until someone presses Quit.
 
+## Game length
+
+Pick the length in the lobby, before the game starts, under **Game length**:
+
+- **Play to points:** the first team to 10, 20 or 30 points wins.
+- **Fixed rounds:** the game ends after 5, 10, 15 or 20 rounds, and the highest score wins. Equal top scores is a tie.
+
+Solo games with fixed rounds end after the set number of rounds with no winner.
+
 ## Drinking mode
 
 Turn on **Drinking mode** in the lobby, before the game starts. It applies to the whole game.

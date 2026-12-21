@@ -403,3 +403,59 @@ test('each team gets its own icon in join order', () => {
   assert.equal(new Set(icons).size, 3);
   assert.ok(icons.every((i) => typeof i === 'string' && i.length > 0));
 });
+
+test('lobby length defaults to 20 points and can be changed before the game starts', () => {
+  const game = startedGame(2);
+  game.restart();
+  assert.deepEqual(game.viewFor({ role: 'host' }).length, { mode: 'points', value: WIN_SCORE });
+  assert.equal(game.setLength('rounds', 10).ok, true);
+  assert.deepEqual(game.viewFor({ role: 'host' }).length, { mode: 'rounds', value: 10 });
+});
+
+test('length choices are checked and cannot change mid-game', () => {
+  const game = startedGame(2);
+  game.restart();
+  assert.equal(game.setLength('points', 99).ok, false);
+  assert.equal(game.setLength('minutes', 10).ok, false);
+  game.start();
+  assert.equal(game.setLength('rounds', 5).ok, false);
+});
+
+test('rounds mode ends after the last round and the highest score wins', () => {
+  const game = startedGame(2, seq([0.5]));
+  game.restart();
+  game.setLength('rounds', 5);
+  game.start();
+  game.round = 5; // the fifth and last round is being played
+  game.teams[1].score = 9;
+  playRound(game, 50); // round 5, team 0 +4
+  assert.equal(game.phase, 'ended');
+  assert.equal(game.winner, 1);
+  assert.equal(game.tie, false);
+  assert.equal(game.revealUntil, null);
+});
+
+test('rounds mode with equal top scores is a tie with no winner', () => {
+  const game = startedGame(2, seq([0.5]));
+  game.restart();
+  game.setLength('rounds', 5);
+  game.start();
+  game.round = 5;
+  game.teams[1].score = 4;
+  playRound(game, 50); // team 0 gets +4 and ties team 1
+  assert.equal(game.phase, 'ended');
+  assert.equal(game.winner, null);
+  assert.equal(game.tie, true);
+});
+
+test('solo rounds game ends after the set rounds with no winner', () => {
+  const game = startedGame(1, seq([0.5]));
+  game.restart();
+  game.setLength('rounds', 5);
+  game.start();
+  game.round = 5;
+  playRound(game, 50);
+  assert.equal(game.phase, 'ended');
+  assert.equal(game.winner, null);
+  assert.equal(game.tie, false);
+});
