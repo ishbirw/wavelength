@@ -387,3 +387,11 @@ test('quit (restart) resets scores but keeps connected controller slots', () => 
   assert.equal(game.teams[0].score, 0);
   assert.equal(game.join('token-0').team, 0);
 });
+
+test('each team gets its own colour in join order', () => {
+  const game = new Game(CARDS, { rng: seq([0.5]) });
+  for (const token of ['a', 'b', 'c']) game.join(token);
+  const colors = game.viewFor({ role: 'host' }).teams.map((t) => t.color);
+  assert.equal(new Set(colors).size, 3);
+  assert.ok(colors.every((c) => /^#[0-9a-f]{6}$/i.test(c)));
+});
