@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Wavelength · Team</title>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    body { padding: 14px; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .header h2 { margin: 0; font-size: 1.4em; }
+    .big { font-size: 1.35em; text-align: center; margin: 14px 0; font-weight: 700; }
+    .hint { text-align: center; color: var(--muted); margin: 0 0 6px; font-size: 1em; }
+    .dial { margin-top: 4px; }
+    .card-labels { font-size: 1.15em; }
+    input[type=range] { width: 100%; height: 44px; margin: 12px 0 4px; accent-color: var(--accent); }
+    .actions { margin-top: 14px; }
+    .actions button { width: 100%; padding: 1.1em; font-size: 1.15em; }
+    .error { color: var(--danger); min-height: 1.2em; text-align: center; }
+    .scores { display: flex; gap: 8px; margin-top: 18px; }
+    .scores .panel { flex: 1; text-align: center; padding: 10px; }
+    .scores .pts { font-size: 1.8em; font-weight: 900; }
+    .scores .name { color: var(--muted); font-size: 0.9em; }
+    .drinks { display: none; text-align: center; margin: 10px 0; padding: 12px; border-radius: 14px; background: #c93b1f; font-weight: 800; font-size: 1.15em; }
+    .drinks.show { display: block; }
+    .rename { margin-top: 18px; }
+    .rename label { display: block; text-align: left; margin-bottom: 6px; }
+    .rename-row { display: flex; gap: 8px; }
+    .rename-row input {
+      flex: 1; font: inherit; font-size: 1.1em; padding: 0.7em 0.9em; border-radius: 12px;
+      border: 2px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.25); color: var(--ink);
+    }
+    .rename-row button { padding: 0.7em 1.1em; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h2 id="teamName">Joining…</h2>
+    <span class="badge" id="statusBadge">connecting</span>
+  </div>
+  <p class="error" id="error"></p>
+
+  <!-- Lobby -->
+  <section id="lobby" class="hidden">
+    <p class="big">You're in. Waiting for the host to start…</p>
+  </section>
+
+  <!-- Another team is up -->
+  <section id="waiting" class="hidden">
+    <p class="big" id="waitingText"></p>
+    <p class="hint">Watch the projector and discuss with your team.</p>
+  </section>
+
+  <!-- Your team is up, before the clue-giver confirms they are holding the phone -->
+  <section id="ready" class="hidden">
+    <p class="big">It's your team's turn to give the clue.</p>
+    <p class="hint">Only the clue-giver should look at this phone. Tap the button only when you are the clue-giver and ready to see the secret position.</p>
+    <div class="actions">
+      <button id="readyBtn">I'm the clue-giver, show me</button>
+    </div>
+  </section>
+
+  <!-- Your team is up: clue (you see the target) or guess (target hidden) -->
+  <section id="play" class="hidden">
+    <p class="hint" id="playHint"></p>
+    <div class="dial" id="playDial"></div>
+    <div class="card-labels">
+      <span id="leftLabel"></span>
+      <span id="rightLabel"></span>
+    </div>
+    <div id="sliderWrap">
+      <input type="range" id="slider" min="0" max="100" step="1" value="50">
+    </div>
+    <div class="actions">
+      <button id="actionBtn"></button>
+    </div>
+  </section>
+
+  <!-- Result -->
+  <section id="revealed" class="hidden">
+    <p class="big" id="resultText"></p>
+    <div class="drinks" id="drinkText"></div>
+    <div class="dial" id="revealDial"></div>
+    <p class="hint">The next team is up soon.</p>
+  </section>
+
+  <!-- Game over -->
+  <section id="ended" class="hidden">
+    <p class="big" id="winnerText"></p>
+  </section>
+
+  <div class="scores" id="scores"></div>
+
+  <form class="rename" id="renameForm">
+    <label for="nameInput" class="hint">Team name</label>
+    <div class="rename-row">
+      <input type="text" id="nameInput" maxlength="24" placeholder="Name your team" autocomplete="off">
+      <button type="submit" class="secondary">Save</button>
+    </div>
+  </form>
+
+  <script src="/dial.js"></script>
+  <script src="/controller.js"></script>
+</body>
+</html>

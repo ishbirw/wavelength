@@ -1,0 +1,23 @@
+{
+  "name": "wavelength",
+  "version": "1.0.0",
+  "description": "Local Wavelength party game: projector host + team phones",
+  "main": "index.js",
+  "directories": {
+    "lib": "lib",
+    "test": "test"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/game.test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "ws": "^8.23.4"
+  },
+  "private": true
+}

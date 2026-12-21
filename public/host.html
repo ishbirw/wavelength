@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wavelength · Host</title>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 32px; }
+    h1 { font-size: 2.6em; margin: 0 0 8px; }
+    .lobby { display: grid; grid-template-columns: 340px 1fr; gap: 40px; align-items: center; }
+    .lobby img { width: 340px; max-width: 100%; height: auto; aspect-ratio: 1; background: #fff; border-radius: 18px; padding: 12px; }
+    .links { margin: 8px 0 0; font-size: 0.95em; word-break: break-all; }
+    .links span { color: var(--muted); display: block; }
+    .wake { color: var(--muted); font-size: 0.85em; text-align: center; min-height: 1.2em; }
+    .dial { max-width: 900px; }
+    .toggle { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; background: rgba(0,0,0,0.2); padding: 10px 16px; border-radius: 999px; cursor: pointer; margin: 8px 0 4px; font-size: 1.1em; }
+    .drink-help { font-size: 0.9em; margin: 0 0 16px; }
+    .drink-badge { display: block; width: max-content; margin: 0 auto 6px; background: #c93b1f; color: #fff; font-weight: 800; }
+    .toggle input { width: 20px; height: 20px; accent-color: var(--accent); }
+    .drinks { display: none; text-align: center; margin: 16px auto 0; padding: 14px 18px; border-radius: 16px; background: #c93b1f; font-weight: 900; font-size: 1.5em; max-width: 900px; }
+    .drinks.show { display: block; }
+    .drinks div + div { margin-top: 6px; }
+    .lobby-note { color: var(--muted); min-height: 1.4em; }
+
+    /* Phones and narrow windows: stack the lobby, tighten spacing, bigger tap targets */
+    @media (max-width: 760px) {
+      .wrap { padding: 16px 14px; }
+      h1 { font-size: 2em; }
+      .lobby { grid-template-columns: 1fr; gap: 20px; justify-items: center; text-align: center; }
+      .lobby img { width: min(300px, 80vw); }
+      .teams { font-size: 1.1em; }
+      .wrap .scoreboard { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .wrap .score { min-width: 0; max-width: none; padding: 8px 10px; }
+      .wrap .score .pts { font-size: 2.2em; }
+      .wrap .score .goal { display: none; }
+      .status { font-size: 1.3em; margin-top: 14px; }
+      .result { font-size: 1.5em; }
+      .card-labels { font-size: 1.15em; }
+      .winner { font-size: 2.2em; }
+      button { width: 100%; padding: 1em; }
+      .footer { justify-content: stretch; }
+      .footer button { width: 100%; }
+      .center button { width: 100%; }
+    }
+    .teams { list-style: none; padding: 0; margin: 16px 0; font-size: 1.4em; }
+    .teams li { padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.15); }
+    .teams li.off { color: var(--muted); }
+    .scoreboard { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+    .score { flex: 1; min-width: 180px; max-width: 320px; text-align: center; padding: 10px 16px; }
+    .score.active { outline: 4px solid var(--cream); }
+    .score .name { color: var(--muted); font-size: 1.05em; }
+    .score .pts { font-size: 3em; font-weight: 900; line-height: 1.1; }
+    .score .goal { color: var(--muted); font-size: 0.85em; }
+    .status { text-align: center; font-size: 1.7em; font-weight: 800; margin: 22px 0 6px; min-height: 1.4em; }
+    .result { text-align: center; font-size: 2em; font-weight: 900; min-height: 1.5em; margin-top: 14px; }
+    .countdown { text-align: center; color: var(--muted); min-height: 1.2em; }
+    .footer { display: flex; justify-content: flex-end; margin-top: 24px; }
+    .winner { text-align: center; font-size: 3.2em; font-weight: 900; margin: 40px 0 24px; }
+    .center { display: flex; justify-content: center; margin-top: 24px; gap: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <!-- Lobby -->
+    <section id="lobby" class="hidden">
+      <h1>Wavelength</h1>
+      <div class="lobby">
+        <div>
+          <img id="qr" alt="QR code to join">
+          <p class="links">
+            <span>Team phones join at</span>
+            <span id="joinUrl"></span>
+          </p>
+        </div>
+        <div>
+          <p class="muted">Scan with each team leader's phone. You need 2 to 4 phones.</p>
+          <ul class="teams" id="teamList"></ul>
+          <label class="toggle">
+            <input type="checkbox" id="drinkToggle">
+            Drinking mode
+          </label>
+          <p class="muted drink-help">Sips: a team that scores nothing drinks, and everybody drinks when any team reaches 5, 10, 15, 20...</p>
+          <button id="startBtn" disabled>Start game</button>
+          <p class="lobby-note" id="lobbyNote"></p>
+          <p class="links">
+            <span>Host screen (laptop or phone) at</span>
+            <span id="hostUrl"></span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Playing -->
+    <section id="game" class="hidden">
+      <div class="scoreboard" id="scoreboard"></div>
+      <p class="badge drink-badge hidden" id="drinkBadge">Drinking mode on</p>
+      <p class="status" id="status"></p>
+      <div class="dial" id="dial"></div>
+      <div class="card-labels">
+        <span id="leftLabel"></span>
+        <span id="rightLabel"></span>
+      </div>
+      <p class="result" id="result"></p>
+      <div class="drinks" id="drinks"></div>
+      <p class="countdown" id="countdown"></p>
+      <div class="footer">
+        <button id="quitBtn" class="secondary">Quit game</button>
+      </div>
+      <p class="wake" id="wake"></p>
+    </section>
+
+    <!-- Ended -->
+    <section id="ended" class="hidden">
+      <div class="winner" id="winnerLine"></div>
+      <div class="scoreboard" id="finalScores"></div>
+      <div class="center">
+        <button id="newGameBtn">New game</button>
+      </div>
+    </section>
+
+  </div>
+  <script src="/dial.js"></script>
+  <script src="/host.js"></script>
+</body>
+</html>
