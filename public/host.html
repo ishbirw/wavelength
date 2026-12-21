@@ -58,6 +58,7 @@
     .footer { display: flex; justify-content: flex-end; margin-top: 24px; }
     .winner { text-align: center; font-size: 3.2em; font-weight: 900; margin: 40px 0 24px; }
     .center { display: flex; justify-content: center; margin-top: 24px; gap: 12px; }
+    .mute { position: fixed; top: 12px; right: 12px; padding: 0.5em 0.9em; font-size: 0.9em; }
   </style>
 </head>
 <body>
@@ -121,7 +122,9 @@
     </section>
 
   </div>
+  <button id="muteBtn" class="secondary mute" aria-pressed="false">Sound: on</button>
   <script src="/dial.js"></script>
+  <script src="/sound.js"></script>
   <script src="/host.js"></script>
 </body>
 </html>

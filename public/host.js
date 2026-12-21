@@ -192,7 +192,22 @@ function renderEnded(state) {
   });
 }
 
+// Play a sound when something changes, so the room hears the moment it happens.
+// Only transitions are announced, so a reconnect does not replay old sounds.
+function announce(prev, state) {
+  if (!prev) return;
+  if (state.phase === 'reveal' && prev.phase !== 'reveal' && state.lastResult) {
+    window.Sound.play(state.lastResult.zone);
+  } else if (state.phase === 'ended' && prev.phase !== 'ended') {
+    window.Sound.play('win');
+  } else if (state.phase === 'clue' && (prev.phase !== 'clue' || prev.turn !== state.turn)) {
+    window.Sound.play('turn');
+  }
+}
+
 function render(state) {
+  const prev = lastState;
+  announce(prev, state);
   lastState = state;
   // The drinking toggle is only used in the lobby; during play just show whether it's on
   $('drinkToggle').checked = Boolean(state.drinking);
@@ -247,3 +262,16 @@ $('newGameBtn').addEventListener('click', () => send({ type: 'restart' }));
 loadJoinInfo();
 keepAwake();
 connect();
+
+// Mute button: remembers the choice on this device.
+const muteBtn = $('muteBtn');
+function paintMute() {
+  const muted = window.Sound.isMuted();
+  muteBtn.textContent = muted ? 'Sound: off' : 'Sound: on';
+  muteBtn.setAttribute('aria-pressed', String(muted));
+}
+muteBtn.addEventListener('click', () => {
+  window.Sound.setMuted(!window.Sound.isMuted());
+  paintMute();
+});
+paintMute();
