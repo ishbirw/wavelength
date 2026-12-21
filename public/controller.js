@@ -37,6 +37,7 @@ function connect() {
   socket.onopen = () => {
     $('statusBadge').textContent = 'connected';
     setError('');
+    setError('');
   };
   socket.onmessage = (e) => {
     const msg = JSON.parse(e.data);
@@ -52,6 +53,7 @@ function connect() {
   };
   socket.onclose = () => {
     $('statusBadge').textContent = 'reconnecting';
+    setError('Connection lost. Reconnecting, your team keeps its place.');
     setTimeout(connect, 1000);
   };
 }

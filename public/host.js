@@ -12,7 +12,10 @@ function connect() {
     if (msg.type === 'state') render(msg.state);
     if (msg.type === 'error') showError(msg.error);
   };
-  socket.onclose = () => setTimeout(connect, 1000);
+  socket.onclose = () => {
+    showError('Connection lost. Reconnecting, the game is still running.');
+    setTimeout(connect, 1000);
+  };
 }
 
 function send(payload) {
