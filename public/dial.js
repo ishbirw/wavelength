@@ -82,6 +82,11 @@
 
     // Needle points straight up at 50 and rotates clockwise towards 100.
     container.querySelector('.dial-needle').style.transform = `rotate(${(needle - 50) * 1.8}deg)`;
+    // Give screen readers the needle position in words, not just the picture
+    container.querySelector('.dial-svg').setAttribute(
+      'aria-label',
+      `Wavelength dial, needle at ${needle} on a scale from 0 (far left) to 100 (far right)`
+    );
   }
 
   // Playful names for each zone, shown on both the projector and the phones.
