@@ -151,7 +151,7 @@ function renderGame(state) {
     $('countdown').textContent = '';
   } else if (revealed) {
     const r = state.lastResult;
-    const label = r.zone === 'miss' ? 'Miss' : r.zone.charAt(0).toUpperCase() + r.zone.slice(1);
+    const label = window.Dial.zoneLabel(r.zone);
     $('status').textContent = `${team} locked in`;
     // Solo games never show points
     $('result').textContent = state.mode === 'solo'

@@ -113,7 +113,7 @@ function render(state) {
   if (state.phase === 'reveal') {
     disarm();
     const r = state.lastResult;
-    const label = r.zone === 'miss' ? 'Miss' : r.zone.charAt(0).toUpperCase() + r.zone.slice(1);
+    const label = window.Dial.zoneLabel(r.zone);
     $('resultText').textContent = state.mode === 'solo' ? label : `${label}: +${r.points} points`;
     // Sip messages, shown to every phone so the whole room sees them
     const lines = (r.drinks || []).map((d) => {

@@ -84,5 +84,16 @@
     container.querySelector('.dial-needle').style.transform = `rotate(${(needle - 50) * 1.8}deg)`;
   }
 
-  window.Dial = { render };
+  // Playful names for each zone, shown on both the projector and the phones.
+  const ZONE_TEXT = {
+    bullseye: 'Bullseye! Nailed it',
+    near: 'So close',
+    outer: 'Close enough',
+    miss: 'Miss, better luck next time',
+  };
+  function zoneLabel(zone) {
+    return ZONE_TEXT[zone] || zone;
+  }
+
+  window.Dial = { render, zoneLabel };
 })();
