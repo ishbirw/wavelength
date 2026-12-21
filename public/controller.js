@@ -85,7 +85,7 @@ function renderScores(state) {
     el.className = 'panel';
     el.style.borderTop = `8px solid ${team.color}`;
     el.innerHTML = `<div class="name"></div><div class="pts"></div>`;
-    el.querySelector('.name').textContent = team.name + (i === myTeam ? ' (you)' : '');
+    el.querySelector('.name').textContent = `${team.icon} ${team.name}` + (i === myTeam ? ' (you)' : '');
     el.querySelector('.pts').textContent = team.score;
     box.appendChild(el);
   });

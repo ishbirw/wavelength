@@ -68,7 +68,7 @@ function renderScoreboard(state, activeIndex) {
     box.className = 'panel score' + (i === activeIndex ? ' active' : '');
     box.style.borderTop = `10px solid ${team.color}`;
     box.innerHTML = `<div class="name"></div><div class="pts"></div><div class="goal"></div>`;
-    box.querySelector('.name').textContent = team.name + (team.connected ? '' : ' (offline)');
+    box.querySelector('.name').textContent = `${team.icon} ${team.name}` + (team.connected ? '' : ' (offline)');
     box.querySelector('.pts').textContent = team.score;
     box.querySelector('.goal').textContent = `first to ${state.winScore}`;
     board.appendChild(box);

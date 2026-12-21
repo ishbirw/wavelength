@@ -395,3 +395,11 @@ test('each team gets its own colour in join order', () => {
   assert.equal(new Set(colors).size, 3);
   assert.ok(colors.every((c) => /^#[0-9a-f]{6}$/i.test(c)));
 });
+
+test('each team gets its own icon in join order', () => {
+  const game = new Game(CARDS, { rng: seq([0.5]) });
+  for (const token of ['a', 'b', 'c']) game.join(token);
+  const icons = game.viewFor({ role: 'host' }).teams.map((t) => t.icon);
+  assert.equal(new Set(icons).size, 3);
+  assert.ok(icons.every((i) => typeof i === 'string' && i.length > 0));
+});
