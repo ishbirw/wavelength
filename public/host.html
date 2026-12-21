@@ -96,13 +96,13 @@
     <section id="game" class="hidden">
       <div class="scoreboard" id="scoreboard"></div>
       <p class="badge drink-badge hidden" id="drinkBadge">Drinking mode on</p>
-      <p class="status" id="status"></p>
+      <p class="status" id="status" aria-live="polite"></p>
       <div class="dial" id="dial"></div>
       <div class="card-labels">
         <span id="leftLabel"></span>
         <span id="rightLabel"></span>
       </div>
-      <p class="result" id="result"></p>
+      <p class="result pop" id="result" aria-live="polite"></p>
       <div class="drinks" id="drinks"></div>
       <p class="countdown" id="countdown"></p>
       <div class="footer">
@@ -113,7 +113,7 @@
 
     <!-- Ended -->
     <section id="ended" class="hidden">
-      <div class="winner" id="winnerLine"></div>
+      <div class="winner pop" id="winnerLine" aria-live="polite"></div>
       <div class="scoreboard" id="finalScores"></div>
       <div class="center">
         <button id="newGameBtn">New game</button>

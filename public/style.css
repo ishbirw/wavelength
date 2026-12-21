@@ -35,6 +35,19 @@ button.armed { background: #c93b1f; }
 button:disabled { opacity: 0.4; cursor: not-allowed; }
 
 .hidden { display: none !important; }
+
+/* A short pop when a result or the winner appears */
+@keyframes pop {
+  from { transform: scale(0.85); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.pop { animation: pop 0.35s ease-out; }
+
+/* People who ask their device for less motion get no needle sweep or pop */
+@media (prefers-reduced-motion: reduce) {
+  .dial-needle { transition: none; }
+  .pop { animation: none; }
+}
 .muted { color: var(--muted); }
 
 /* The fan-shaped dial */

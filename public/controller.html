@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Wavelength · Team</title>
   <link rel="stylesheet" href="/style.css">
   <style>
@@ -39,7 +39,7 @@
     <h2 id="teamName">Joining…</h2>
     <span class="badge" id="statusBadge">connecting</span>
   </div>
-  <p class="error" id="error"></p>
+  <p class="error" id="error" role="alert"></p>
 
   <!-- Lobby -->
   <section id="lobby" class="hidden">
@@ -48,7 +48,7 @@
 
   <!-- Another team is up -->
   <section id="waiting" class="hidden">
-    <p class="big" id="waitingText"></p>
+    <p class="big" id="waitingText" aria-live="polite"></p>
     <p class="hint">Watch the projector and discuss with your team.</p>
   </section>
 
@@ -70,7 +70,7 @@
       <span id="rightLabel"></span>
     </div>
     <div id="sliderWrap">
-      <input type="range" id="slider" min="0" max="100" step="1" value="50">
+      <input type="range" id="slider" min="0" max="100" step="1" value="50" aria-label="Needle position, from left to right">
     </div>
     <div class="actions">
       <button id="actionBtn"></button>
@@ -79,7 +79,7 @@
 
   <!-- Result -->
   <section id="revealed" class="hidden">
-    <p class="big" id="resultText"></p>
+    <p class="big pop" id="resultText" aria-live="polite"></p>
     <div class="drinks" id="drinkText"></div>
     <div class="dial" id="revealDial"></div>
     <p class="hint">The next team is up soon.</p>
@@ -87,7 +87,7 @@
 
   <!-- Game over -->
   <section id="ended" class="hidden">
-    <p class="big" id="winnerText"></p>
+    <p class="big pop" id="winnerText" aria-live="polite"></p>
   </section>
 
   <div class="scores" id="scores"></div>

@@ -16,6 +16,8 @@
   const RIN = 120; // inner radius of the dial band
   const PIVOT_R = 26;
   const COLORS = { bullseye: '#e8673c', near: '#f6c453', outer: '#8fd0bf' };
+  // Each zone also has its own edge pattern, so the zones can be told apart without colour.
+  const PATTERNS = { bullseye: '', near: '16 9', outer: '4 7' };
 
   // Value 0 is the far left of the arc, 100 the far right, 50 straight up.
   function point(r, v) {
@@ -62,7 +64,8 @@
         .map((z) => {
           const v1 = Math.max(0, target - z.halfWidth);
           const v2 = Math.min(100, target + z.halfWidth);
-          return `<path d="${wedge(v1, v2, RIN, R)}" fill="${COLORS[z.name]}" class="dial-zone"/>`;
+          const dash = PATTERNS[z.name] ? ` stroke-dasharray="${PATTERNS[z.name]}"` : '';
+          return `<path d="${wedge(v1, v2, RIN, R)}" fill="${COLORS[z.name]}" stroke="#1b1b1b" stroke-width="5"${dash} class="dial-zone"/>`;
         })
         .join('');
 
