@@ -25,6 +25,42 @@
     .drinks div + div { margin-top: 6px; }
     .lobby-note { color: var(--muted); min-height: 1.4em; }
 
+    .teams { list-style: none; padding: 0; margin: 16px 0; font-size: 1.4em; }
+    .teams li { padding: 10px 0 10px 14px; border-bottom: 1px solid rgba(255,255,255,0.15); border-left: 8px solid transparent; }
+    .teams li.off { color: var(--muted); }
+    .scoreboard { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+    .score { flex: 1; min-width: 180px; max-width: 320px; text-align: center; padding: 10px 16px; }
+    .score.active { outline: 4px solid var(--cream); }
+    .score .name { color: var(--muted); font-size: 1.05em; }
+    .score .pts { font-size: 3em; font-weight: 900; line-height: 1.1; }
+    .score .goal { color: var(--muted); font-size: 0.85em; }
+    .status { text-align: center; font-size: 1.7em; font-weight: 800; margin: 22px 0 6px; min-height: 1.4em; }
+    .result { text-align: center; font-size: 2em; font-weight: 900; min-height: 1.5em; margin-top: 14px; }
+    .countdown { text-align: center; color: var(--muted); min-height: 1.2em; }
+    .footer { display: flex; justify-content: flex-end; margin-top: 24px; }
+    .winner { text-align: center; font-size: 3.2em; font-weight: 900; margin: 40px 0 24px; }
+    .center { display: flex; justify-content: center; margin-top: 24px; gap: 12px; }
+    .mute { position: fixed; top: 12px; right: 12px; padding: 0.5em 0.9em; font-size: 0.9em; }
+
+    /* Projector and laptop: keep the whole round on one screen. The dial takes
+       whatever height is left after the scores, labels and result. */
+    @media (min-width: 761px) {
+      #game:not(.hidden) { display: flex; flex-direction: column; height: calc(100vh - 56px); height: calc(100dvh - 56px); }
+      #game > * { flex-shrink: 0; }
+      #game > .dial { flex: 1 1 0; min-height: 180px; }
+      #game .dial-svg { height: 100%; }
+      #game .score .pts { font-size: clamp(1.8em, 5.5vh, 3em); }
+      #game .status { margin: 12px 0 8px; }
+      #game .card-labels { width: 100%; max-width: 760px; margin: 8px auto 0; font-size: 1.8em; }
+      #game .result { margin: 8px 0 0; }
+      #game .result:empty { display: none; }
+      #game .drinks { margin: 8px auto 0; padding: 10px 18px; }
+      #game .countdown { margin: 4px 0 0; }
+      #game .footer { margin-top: 4px; }
+      #game .footer button { padding: 0.5em 1em; }
+      #game .wake { margin: 4px 0 0; }
+    }
+
     /* Phones and narrow windows: stack the lobby, tighten spacing, bigger tap targets */
     @media (max-width: 760px) {
       .wrap { padding: 16px 14px; }
@@ -43,27 +79,13 @@
       button { width: 100%; padding: 1em; }
       .footer { justify-content: stretch; }
       .footer button { width: 100%; }
+      .mute { position: static; display: block; width: auto; margin: 0 14px 16px auto; padding: 0.7em 1em; }
       .center button { width: 100%; }
     }
-    .teams { list-style: none; padding: 0; margin: 16px 0; font-size: 1.4em; }
-    .teams li { padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.15); }
-    .teams li.off { color: var(--muted); }
-    .scoreboard { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
-    .score { flex: 1; min-width: 180px; max-width: 320px; text-align: center; padding: 10px 16px; }
-    .score.active { outline: 4px solid var(--cream); }
-    .score .name { color: var(--muted); font-size: 1.05em; }
-    .score .pts { font-size: 3em; font-weight: 900; line-height: 1.1; }
-    .score .goal { color: var(--muted); font-size: 0.85em; }
-    .status { text-align: center; font-size: 1.7em; font-weight: 800; margin: 22px 0 6px; min-height: 1.4em; }
-    .result { text-align: center; font-size: 2em; font-weight: 900; min-height: 1.5em; margin-top: 14px; }
-    .countdown { text-align: center; color: var(--muted); min-height: 1.2em; }
-    .footer { display: flex; justify-content: flex-end; margin-top: 24px; }
-    .winner { text-align: center; font-size: 3.2em; font-weight: 900; margin: 40px 0 24px; }
-    .center { display: flex; justify-content: center; margin-top: 24px; gap: 12px; }
-    .mute { position: fixed; top: 12px; right: 12px; padding: 0.5em 0.9em; font-size: 0.9em; }
   </style>
 </head>
 <body>
+  <button id="muteBtn" class="secondary mute">Sound: on</button>
   <div class="wrap">
 
     <!-- Lobby -->
@@ -78,7 +100,7 @@
           </p>
         </div>
         <div>
-          <p class="muted">Scan with each team leader's phone. You need 2 to 4 phones.</p>
+          <p class="muted">Scan with each team leader's phone. 2 to 4 teams, or connect just one phone to play solo.</p>
           <ul class="teams" id="teamList"></ul>
           <label class="toggle">
             <input type="checkbox" id="drinkToggle">
@@ -132,7 +154,7 @@
     </section>
 
   </div>
-  <button id="muteBtn" class="secondary mute" aria-pressed="false">Sound: on</button>
+  <p class="banner hidden" id="banner" role="alert"></p>
   <script src="/dial.js"></script>
   <script src="/sound.js"></script>
   <script src="/host.js"></script>

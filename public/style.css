@@ -30,6 +30,9 @@ button {
   cursor: pointer;
   letter-spacing: 0.01em;
 }
+button { touch-action: manipulation; }
+button:not(:disabled):hover { filter: brightness(1.08); }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
 button.secondary { background: rgba(255, 255, 255, 0.14); color: var(--ink); }
 button.armed { background: #c93b1f; }
 button:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -86,4 +89,20 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   background: var(--panel);
   color: var(--muted);
   font-size: 0.9em;
+}
+
+/* Connection and action errors on the host screen */
+.banner {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 12px 20px;
+  border-radius: 14px;
+  background: #c93b1f;
+  font-weight: 800;
+  text-align: center;
 }

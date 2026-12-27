@@ -7,10 +7,11 @@ let lastState = null;
 function connect() {
   const proto = location.protocol === 'https:' ? 'wss' : 'ws';
   socket = new WebSocket(`${proto}://${location.host}/ws?role=host`);
+  socket.onopen = () => showError('');
   socket.onmessage = (e) => {
     const msg = JSON.parse(e.data);
     if (msg.type === 'state') render(msg.state);
-    if (msg.type === 'error') showError(msg.error);
+    if (msg.type === 'error') showError(msg.error, 4000);
   };
   socket.onclose = () => {
     showError('Connection lost. Reconnecting, the game is still running.');
@@ -24,8 +25,13 @@ function send(payload) {
   }
 }
 
-function showError(text) {
-  $('status').textContent = text;
+// Shown over whichever screen is up. With no duration it stays until cleared.
+let errorTimer = null;
+function showError(text, duration) {
+  clearTimeout(errorTimer);
+  $('banner').textContent = text;
+  $('banner').classList.toggle('hidden', !text);
+  if (duration) errorTimer = setTimeout(() => showError(''), duration);
 }
 
 // Two-tap button: the first tap arms it, the second tap runs the action.
@@ -111,7 +117,8 @@ function renderLobby(state) {
   }
   state.teams.forEach((team) => {
     const li = document.createElement('li');
-    li.textContent = `${team.name}${team.connected ? '' : ' (offline)'}`;
+    li.textContent = `${team.icon} ${team.name}${team.connected ? '' : ' (offline)'}`;
+    li.style.borderLeftColor = team.color;
     list.appendChild(li);
   });
 
@@ -180,7 +187,7 @@ function renderGame(state) {
     // Solo games never show points
     $('result').textContent = state.mode === 'solo'
       ? label
-      : `${label}: +${r.points} for ${state.teams[r.team].name}`;
+      : `${label}: ${r.points ? `+${r.points}` : 'no points'} for ${state.teams[r.team].name}`;
   }
 
   const lines = revealed ? drinkLines(state) : [];
@@ -201,14 +208,18 @@ function renderEnded(state) {
   const winner = state.teams[state.winner];
   if (state.tie) $('winnerLine').textContent = "It's a tie!";
   else $('winnerLine').textContent = winner ? `${winner.name} wins!` : 'Game over';
-  renderScoreboard(state, state.winner);
   const board = $('finalScores');
   board.innerHTML = '';
-  state.teams.forEach((team) => {
+  // Solo games have no scores to show
+  board.classList.toggle('hidden', state.mode === 'solo');
+  if (state.mode === 'solo') return;
+  // Highest score first
+  state.teams.slice().sort((a, b) => b.score - a.score).forEach((team) => {
     const box = document.createElement('div');
     box.className = 'panel score';
+    box.style.borderTop = `10px solid ${team.color}`;
     box.innerHTML = `<div class="name"></div><div class="pts"></div>`;
-    box.querySelector('.name').textContent = team.name;
+    box.querySelector('.name').textContent = `${team.icon} ${team.name}`;
     box.querySelector('.pts').textContent = team.score;
     board.appendChild(box);
   });
@@ -290,7 +301,6 @@ const muteBtn = $('muteBtn');
 function paintMute() {
   const muted = window.Sound.isMuted();
   muteBtn.textContent = muted ? 'Sound: off' : 'Sound: on';
-  muteBtn.setAttribute('aria-pressed', String(muted));
 }
 muteBtn.addEventListener('click', () => {
   window.Sound.setMuted(!window.Sound.isMuted());

@@ -7,6 +7,7 @@ let socket = null;
 let myTeam = null;
 let lastState = null;
 let sliderFocused = false;
+let rejection = ''; // why the server turned this phone away, if it did
 
 // crypto.randomUUID() only exists on secure origins (HTTPS or localhost), and
 // phones reach the game over plain http://192.168.x.x, so don't rely on it.
@@ -32,28 +33,36 @@ function send(payload) {
 function connect() {
   const proto = location.protocol === 'https:' ? 'wss' : 'ws';
   socket = new WebSocket(`${proto}://${location.host}/ws?role=controller&token=${encodeURIComponent(token)}`);
-  $('statusBadge').textContent = 'connecting';
+  if (!rejection) $('statusBadge').textContent = 'connecting';
 
   socket.onopen = () => {
     $('statusBadge').textContent = 'connected';
-    setError('');
-    setError('');
   };
   socket.onmessage = (e) => {
     const msg = JSON.parse(e.data);
     if (msg.type === 'joined') {
       myTeam = msg.team;
+      rejection = '';
+      setError('');
     } else if (msg.type === 'state') {
       lastState = msg.state;
       myTeam = msg.state.yourTeam;
       render(msg.state);
     } else if (msg.type === 'error') {
+      // An error before joining means the phone was refused
+      if (myTeam === null) rejection = msg.error;
       setError(msg.error);
     }
   };
   socket.onclose = () => {
-    $('statusBadge').textContent = 'reconnecting';
-    setError('Connection lost. Reconnecting, your team keeps its place.');
+    if (rejection) {
+      $('statusBadge').textContent = 'not joined';
+      $('teamName').textContent = 'Not in the game';
+      setError(`${rejection}. This phone will keep trying.`);
+    } else {
+      $('statusBadge').textContent = 'reconnecting';
+      setError('Connection lost. Reconnecting, your team keeps its place.');
+    }
     setTimeout(connect, 1000);
   };
 }
@@ -120,7 +129,7 @@ function render(state) {
     disarm();
     const r = state.lastResult;
     const label = window.Dial.zoneLabel(r.zone);
-    $('resultText').textContent = state.mode === 'solo' ? label : `${label}: +${r.points} points`;
+    $('resultText').textContent = state.mode === 'solo' ? label : `${label}: ${r.points ? `+${r.points} points` : 'no points'}`;
     // Sip messages, shown to every phone so the whole room sees them
     const lines = (r.drinks || []).map((d) => {
       const name = state.teams[d.team] ? state.teams[d.team].name : 'A team';
@@ -193,6 +202,7 @@ function render(state) {
 
 $('slider').addEventListener('pointerdown', () => { sliderFocused = true; });
 $('slider').addEventListener('pointerup', () => { sliderFocused = false; });
+$('slider').addEventListener('pointercancel', () => { sliderFocused = false; });
 $('slider').addEventListener('input', (e) => {
   const value = Number(e.target.value);
   send({ type: 'move', value });
