@@ -51,14 +51,28 @@
       #game .dial-svg { height: 100%; }
       #game .score .pts { font-size: clamp(1.8em, 5.5vh, 3em); }
       #game .status { margin: 12px 0 8px; }
-      #game .card-labels { width: 100%; max-width: 760px; margin: 8px auto 0; font-size: 1.8em; }
+      #game .card-labels { width: 100%; margin: 8px auto 0; font-size: 1.8em; }
       #game .result { margin: 8px 0 0; }
       #game .result:empty { display: none; }
       #game .drinks { margin: 8px auto 0; padding: 10px 18px; }
       #game .countdown { margin: 4px 0 0; }
-      #game .footer { margin-top: 4px; }
+      #game .footer { position: fixed; right: 12px; bottom: 12px; margin: 0; }
       #game .footer button { padding: 0.5em 1em; }
-      #game .wake { margin: 4px 0 0; }
+      #game .wake { display: none; }
+    }
+
+    /* TVs and projectors: grow text and layout with the screen, so it reads from
+       across the room. 16px at 1280x720, 24px at 1920x1080. Sizes that should
+       grow are written in em. */
+    @media (min-width: 761px) {
+      body { font-size: clamp(16px, min(1.25vw, 2.22vh), 48px); }
+      .wrap { max-width: 68.75em; }
+      .lobby { grid-template-columns: 21.25em 1fr; }
+      .lobby img { width: 21.25em; }
+      .dial { max-width: 56.25em; }
+      .score { min-width: 11.25em; max-width: 20em; }
+      #game .card-labels { max-width: 26.4em; } /* this element's font is 1.8em */
+      .drinks { max-width: 37.5em; }          /* and this one's is 1.5em */
     }
 
     /* Phones and narrow windows: stack the lobby, tighten spacing, bigger tap targets */
