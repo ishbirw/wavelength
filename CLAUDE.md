@@ -34,7 +34,7 @@ Node is the only runtime. Dependencies: `ws` (WebSocket server) and `qrcode` (jo
 - `reveal`: scores are applied. Score per round: bullseye 4, near 3, outer 2, miss 0. The next round starts after `REVEAL_MS` (7 s, plus 8 s if someone must drink) via a server timer.
 - Game length (set in the lobby): `points` (first to 10/20/30) or `rounds` (5/10/15/20; highest score wins, equal top scores is a tie). Solo games (one phone) hide scores and have no winner.
 - Drinking mode (lobby only): sips for a team that scores nothing and for every multiple of 5.
-- Quit (`restart`) returns to the lobby and keeps connected controllers.
+- Quit (`restart`) returns to the lobby and keeps connected controllers; disconnected teams are dropped.
 
 ## Messages
 
@@ -54,6 +54,7 @@ A controller's team is found by its token each time, because lobby disconnects s
 - The public scripts are plain browser scripts with no bundler. Load order matters: `dial.js` before `host.js` / `controller.js`, and `sound.js` before `host.js`.
 - Keep screen-reader support working: live regions on status/result text, a label on the phone slider, and the dial's `aria-label` updated on render.
 - Respect `prefers-reduced-motion` for any new animation.
+- The host play screen must fit one 1280×720 screen: the dial flexes to the leftover height. Narrow-screen overrides stay at the end of the `<style>` block so they win.
 - Team colours and icons are assigned by join order from the arrays in `lib/game.js`.
 
 ## Known gaps (not yet done)
@@ -62,7 +63,7 @@ A controller's team is found by its token each time, because lobby disconnects s
 - Games are in memory only; restarting the server ends the game.
 - Remote play (over the internet) is not supported; phones must be on the same network.
 - The card deck is placeholder content and resembles the original game's prompts. Replace it before any commercial use, and consider renaming the product.
-- Visual changes to the projector and phone layouts have been checked by tests and syntax only, not in a browser.
+- Layouts were checked in a desktop browser at 1280×720 and at an emulated phone size, not on a real projector or phone.
 
 ## Conventions
 

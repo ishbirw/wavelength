@@ -459,3 +459,15 @@ test('solo rounds game ends after the set rounds with no winner', () => {
   assert.equal(game.winner, null);
   assert.equal(game.tie, false);
 });
+
+test('quitting drops teams whose phone disconnected during play', () => {
+  const game = new Game([{ left: 'a', right: 'b' }]);
+  game.join('one');
+  game.join('two');
+  game.join('three');
+  game.start();
+  game.disconnect('two');
+  game.restart();
+  assert.deepEqual(game.teams.map((t) => t.name), ['Team 1', 'Team 2']);
+  assert.equal(game.teamIndexFor('three'), 1);
+});
